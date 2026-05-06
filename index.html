@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>crisp_fusion store</title>
+  <!-- Premium Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #070707;
+      color: #F0EFEA;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    /* Luxury Serif for Headings */
+    h1, h2, h3, .logo, .stat-number, .price, .hero-title, .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    /* Real Metallic Gold Palette */
+    :root {
+      --black: #070707;
+      --black-light: #141414;
+      --gold: #C8A83E;
+      --gold-dark: #AA8C2E;
+      --gold-glow: rgba(200, 168, 62, 0.2);
+      --gold-border: rgba(200, 168, 62, 0.4);
+      --cream: #F0EFEA;
+    }
+
+    /* Scroll padding for fixed navbar */
+    html {
+      scroll-padding-top: 85px;
+    }
+
+    /* Loader — Minimal Luxury */
+    .loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #070707;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      transition: opacity 0.6s ease;
+    }
+    .loader-ring {
+      width: 56px;
+      height: 56px;
+      border: 1.5px solid rgba(200, 168, 62, 0.2);
+      border-top: 1.5px solid var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1.4rem 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      transition: all 0.35s ease;
+      background: transparent;
+    }
+    .navbar.scrolled {
+      background: rgba(7, 7, 7, 0.96);
+      backdrop-filter: blur(12px);
+      padding: 0.9rem 6%;
+      border-bottom: 1px solid var(--gold-border);
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      color: var(--cream);
+      text-decoration: none;
+    }
+    .logo span { color: var(--gold); }
+    .nav-links {
+      display: flex;
+      gap: 2.8rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--cream);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      letter-spacing: 0.8px;
+      transition: 0.25s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .mobile-menu {
+      display: none;
+      font-size: 1.5rem;
+      color: var(--cream);
+      cursor: pointer;
+    }
+
+    /* Sections with Fade-up Animation */
+    section {
+      padding: 110px 6%;
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.9s cubic-bezier(0.2, 0.9, 0.4, 1), transform 0.9s ease;
+    }
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+    .section-title {
+      font-size: 3rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .gold-accent { color: var(--gold); }
+
+    /* Hero Section — Fullscreen Slideshow */
+    .hero {
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0;
+    }
+    .hero-slideshow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+    .hero-slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center 30%;
+      opacity: 0;
+      transition: opacity 1.6s ease;
+    }
+    .hero-slide.active { opacity: 1; }
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+      padding: 0 24px;
+    }
+    .hero-title {
+      font-size: 5rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      letter-spacing: 2px;
+    }
+    .hero-sub {
+      font-size: 1.25rem;
+      margin-bottom: 2.2rem;
+      font-weight: 300;
+    }
+    .btn-group {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 1rem 2.5rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      display: inline-block;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #070707;
+      box-shadow: 0 6px 18px rgba(200, 168, 62, 0.2);
+    }
+    .btn-primary:hover {
+      background: var(--gold-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(200, 168, 62, 0.35);
+    }
+    .btn-outline {
+      border: 1px solid var(--gold);
+      color: var(--cream);
+      background: transparent;
+    }
+    .btn-outline:hover {
+      background: rgba(200, 168, 62, 0.08);
+      border-color: var(--gold);
+      box-shadow: 0 0 16px var(--gold-glow);
+      transform: translateY(-2px);
+    }
+
+    /* Services Cards — Glassmorphism but intentional */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+    .service-card {
+      background: rgba(18, 18, 18, 0.8);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      transition: all 0.4s;
+      border: 1px solid rgba(200, 168, 62, 0.2);
+    }
+    .service-card i {
+      font-size: 2.5rem;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+    .service-card h3 {
+      font-size: 1.7rem;
+      margin-bottom: 0.5rem;
+    }
+    .service-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold);
+      box-shadow: 0 20px 32px -8px rgba(0,0,0,0.5), 0 0 0 1px rgba(200,168,62,0.2);
+    }
+
+    /* Stats */
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 5rem;
+      margin: 3rem 0;
+      flex-wrap: wrap;
+    }
+    .stat-number {
+      font-size: 3.2rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 2px 8px rgba(200, 168, 62, 0.4), 0 0 20px rgba(200, 168, 62, 0.2);
+      letter-spacing: 1px;
+    }
+    .stat-label {
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+    }
+
+    /* CTA Gold Accent Block */
+    .cta-block {
+      background: linear-gradient(125deg, #0F0F0F, #1A1506);
+      border-radius: 48px;
+      padding: 4rem 2rem;
+      text-align: center;
+      border: 1px solid var(--gold-border);
+      margin: 3rem 0;
+    }
+
+    /* Menu & Gallery Filters */
+    .filter-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 3rem;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--gold-border);
+      padding: 0.5rem 1.8rem;
+      border-radius: 40px;
+      color: var(--cream);
+      font-weight: 500;
+      transition: 0.25s;
+      cursor: pointer;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--gold);
+      color: #070707;
+      border-color: var(--gold);
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .menu-item {
+      background: #121212;
+      border-radius: 24px;
+      overflow: hidden;
+      transition: all 0.35s;
+      border: 1px solid rgba(200, 168, 62, 0.15);
+    }
+    .menu-item img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+    .menu-item:hover img { transform: scale(1.05); }
+    .menu-info {
+      padding: 1.2rem 1.2rem 1.5rem;
+    }
+    .menu-info h4 { font-size: 1.5rem; font-weight: 500; }
+    .price { color: var(--gold); font-size: 1.2rem; margin-top: 0.3rem; }
+    .menu-item:hover {
+      border-color: var(--gold);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+    }
+    .order-panel {
+      margin-top: 2rem;
+      background: rgba(18, 18, 18, 0.9);
+      border: 1px solid rgba(200, 168, 62, 0.2);
+      border-radius: 28px;
+      padding: 1.8rem;
+    }
+    .order-panel h3 {
+      margin-bottom: 1rem;
+      font-size: 1.9rem;
+      color: var(--gold);
+    }
+    .order-list {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.2rem;
+      background: #121212;
+      border-radius: 18px;
+      border: 1px solid rgba(200, 168, 62, 0.1);
+    }
+    .order-item span {
+      color: var(--cream);
+    }
+    .order-item button {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.18);
+      color: var(--cream);
+      border-radius: 20px;
+      padding: 0.4rem 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .order-item button:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .order-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+    .order-empty {
+      color: #bbb;
+      font-size: 0.95rem;
+    }
+
+    /* Booking Premium Grid */
+    .booking-grid {
+      display: grid;
+      grid-template-columns: 1fr 0.8fr;
+      gap: 2.8rem;
+      background: #0E0E0E;
+      border-radius: 36px;
+      padding: 2.5rem;
+      border: 1px solid var(--gold-border);
+    }
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+    .form-group label {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      font-weight: 500;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      background: #1A1A1A;
+      border: 1px solid #2A2A2A;
+      border-radius: 20px;
+      color: var(--cream);
+      margin-top: 0.3rem;
+      transition: 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--gold);
+      outline: none;
+    }
+    .features-list {
+      background: #0A0A0A;
+      border-radius: 28px;
+      padding: 2rem;
+    }
+    .features-list li {
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .testimonial-scroll {
+      display: flex;
+      gap: 2rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 0.8rem;
+      scroll-padding: 1rem;
+    }
+    .testimonial-card {
+      min-width: 320px;
+      background: linear-gradient(135deg, #1a1a1a 0%, #131313 100%);
+      padding: 2rem;
+      border-radius: 20px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 8px 32px rgba(200, 168, 62, 0.15), inset 0 1px 1px rgba(200, 168, 62, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+    .testimonial-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 48px rgba(200, 168, 62, 0.25), inset 0 1px 1px rgba(200, 168, 62, 0.3);
+    }
+    .testimonial-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      box-shadow: 0 2px 8px rgba(200, 168, 62, 0.3);
+    }
+    .testimonial-text {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--cream);
+      text-align: left;
+    }
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      gap: 0.8rem;
+    }
+    .testimonial-name {
+      font-weight: 600;
+      color: var(--gold);
+      font-size: 1rem;
+    }
+    .testimonial-rating {
+      color: var(--gold);
+      letter-spacing: 2px;
+      font-size: 0.9rem;
+    }
+
+    /* Gallery Masonry */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      grid-auto-rows: 270px;
+    }
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      cursor: pointer;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: all 0.5s;
+    }
+    .gallery-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(to top, #000000bb, transparent);
+      padding: 1rem;
+      opacity: 0;
+      transition: 0.3s;
+    }
+    .gallery-item:hover img { transform: scale(1.06); }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    /* Contact */
+    .contact-flex {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+    .map-preview {
+      height: 260px;
+      background: #151515;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .map-preview iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 28px;
+    }
+
+    footer {
+      background: #030303;
+      padding: 4rem 6%;
+      border-top: 1px solid rgba(200, 168, 62, 0.2);
+    }
+    .footer-container {
+      display: flex;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+    .footer-brand {
+      max-width: 320px;
+    }
+    .footer-brand h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
+      margin-bottom: 0.75rem;
+    }
+    .footer-brand p {
+      color: #bbb;
+      line-height: 1.9;
+      max-width: 300px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 3rem;
+      flex-wrap: wrap;
+    }
+    .footer-links-column {
+      min-width: 160px;
+    }
+    .footer-links-column h4 {
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      letter-spacing: 0.8px;
+    }
+    .footer-links-column a,
+    .footer-links-column p {
+      display: block;
+      color: #ccc;
+      font-size: 0.95rem;
+      margin-bottom: 0.75rem;
+      text-decoration: none;
+    }
+    .footer-links-column a:hover {
+      color: var(--gold);
+    }
+    .footer-social {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .footer-social a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      color: var(--cream);
+      transition: 0.25s;
+    }
+    .footer-social a:hover {
+      background: var(--gold);
+      color: #070707;
+    }
+    .footer-bottom {
+      margin-top: 2.5rem;
+      border-top: 1px solid rgba(200, 168, 62, 0.15);
+      padding-top: 1.5rem;
+      text-align: center;
+      color: #777;
+      font-size: 0.95rem;
+    }
+    @media (max-width: 950px) {
+      .nav-links { display: none; }
+      .mobile-menu { display: block; }
+      .hero-title { font-size: 3.2rem; }
+      .booking-grid { grid-template-columns: 1fr; }
+      .contact-flex { grid-template-columns: 1fr; }
+      section { padding: 80px 5%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="loader" id="loader"><div class="loader-ring"></div></div>
+
+<nav class="navbar" id="navbar">
+  <a href="#" class="logo">crisp_fusion<span>.</span></a>
+  <div class="mobile-menu" id="mobileMenuBtn"><i class="fas fa-bars"></i></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#booking">Booking</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+  <!-- Hero Section -->
+  <section id="home" class="hero">
+    <div class="hero-slideshow" id="heroSlideshow">
+      <div class="hero-slide active" style="background-image: url('https://images.pexels.com/photos/3171837/pexels-photo-3171837.jpeg?auto=compress&cs=tinysrgb&w=1600');"></div>
+      <div class="hero-slide" style="background-image: url('heroo.jfif');"></div>
+      <div class="hero-slide" style="background-image: url('https://images.pexels.com/photos/260922/pexels-photo-260922.jpeg?auto=compress&cs=tinysrgb&w=1600');"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1 class="hero-title">Create Unforgettable Events</h1>
+      <p class="hero-sub">Luxury Event Planning & Food Experiences</p>
+      <div class="btn-group">
+        <a href="#booking" class="btn btn-primary">Book Your Event</a>
+        <a href="#gallery" class="btn btn-outline">Explore Events</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <section>
+      <div class="services-grid">
+        <div class="service-card"><i class="fas fa-calendar-alt"></i><h3>Events</h3><p>Full scale luxury planning & coordination</p></div>
+        <div class="service-card"><i class="fas fa-utensils"></i><h3>Catering</h3><p>Michelin inspired gastronomic journeys</p></div>
+        <div class="service-card"><i class="fas fa-champagne-glasses"></i><h3>Stall Setup</h3><p>Premium live stations & food stalls</p></div>
+      </div>
+      <div style="text-align:center; max-width:720px; margin:2rem auto;">
+        <h2 class="section-title">Where Culinary Art Meets Celebration</h2>
+        <p>crisp_fusion crafts immersive experiences where every detail whispers elegance. From opulent weddings to corporate galas.</p>
+      </div>
+      <div class="stats-row">
+        <div><div class="stat-number" id="stat-events" data-target="200">0</div><div class="stat-label">Events Hosted</div></div>
+        <div><div class="stat-number" id="stat-clients" data-target="50">0</div><div class="stat-label">Premium Clients</div></div>
+        <div><div class="stat-number" id="stat-cuisine" data-target="15">0</div><div class="stat-label">Cuisine Partners</div></div>
+      </div>
+      <div class="cta-block">
+        <h2 style="font-size:2.6rem;">Plan Your Next Event With Us</h2>
+        <a href="#booking" class="btn btn-primary" style="margin-top:1.5rem; display:inline-block;">Start Planning →</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- Menu Section -->
+  <section id="menu">
+    <div class="container">
+      <h2 class="section-title">Our <span class="gold-accent">Gastronomy</span></h2>
+      <div class="filter-buttons" id="filterMenu">
+        <button class="filter-btn active" data-cat="all">All</button>
+        <button class="filter-btn" data-cat="fastfood">Fast Food</button>
+        <button class="filter-btn" data-cat="bbq">BBQ</button>
+        <button class="filter-btn" data-cat="desserts">Desserts</button>
+        <button class="filter-btn" data-cat="drinks">Drinks</button>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+      <div class="order-panel" id="orderPanel">
+        <h3>Your Order</h3>
+        <div class="order-list" id="orderList"><div class="order-empty">Your order is empty. Add items to begin.</div></div>
+        <div class="order-total"><span>Total</span><strong id="orderTotal">$0</strong></div>
+        <button id="checkoutBtn" class="btn btn-primary" style="width:100%;">Checkout</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking Section -->
+  <section id="booking">
+    <div class="container">
+      <h2 class="section-title">Book Your <span class="gold-accent">Event</span></h2>
+      <p style="text-align:center; margin-bottom:2rem;">We handle everything from setup to experience flawless execution.</p>
+      <div class="booking-grid">
+        <form id="bookingForm">
+          <div class="form-group"><label>Full Name</label><input type="text" placeholder="James Cameron" required></div>
+          <div class="form-group"><label>Phone</label><input type="tel" placeholder="+1 888 567 1234" required></div>
+          <div class="form-group"><label>Event Type</label><select><option>Wedding</option><option>Birthday</option><option>Corporate</option><option>Private</option></select></div>
+          <div class="form-group"><label>Date</label><input type="date"></div>
+          <div class="form-group"><label>Guest Count</label><input type="number" placeholder="50"></div>
+          <div class="form-group"><label>Special Requirements</label><textarea rows="3" placeholder="Dietary or design notes..."></textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Confirm Booking <i class="fas fa-arrow-right"></i></button>
+        </form>
+        <div class="features-list">
+          <h3 style="color:var(--gold); margin-bottom:1.2rem;">What You Get</h3>
+          <li><i class="fas fa-crown gold-accent"></i> Full Setup & Décor</li>
+          <li><i class="fas fa-utensil-spoon"></i> Premium Food Stalls</li>
+          <li><i class="fas fa-lightbulb"></i> Lighting & Scenography</li>
+          <li><i class="fas fa-users"></i> On-site Coordination Team</li>
+          <div style="margin-top:1.8rem;"><i class="fas fa-star" style="color:var(--gold);"></i> 5-Star Rated Experience</div>
+        </div>
+      </div>
+      <div style="margin-top:4rem;">
+        <h3 class="section-title" style="font-size:2rem;">Loved By Our Clients</h3>
+        <div class="testimonial-scroll">
+          <div class="testimonial-card">
+            <img src="download.jfif" alt="Sophia R." class="testimonial-avatar">
+            <p class="testimonial-text">Flawless execution. The gold decor and gourmet food earned endless compliments.</p>
+            <div class="testimonial-author">
+              <div>
+                <div class="testimonial-name">Sophia R.</div>
+                <div class="testimonial-rating">★★★★★</div>
+              </div>
+            </div>
+          </div>
+          <div class="testimonial-card">
+            <img src="mann.jfif" alt="Ali"class="testimonial-avatar">
+            <p class="testimonial-text">LUMIÈRE turned our wedding into a fairy tale. Pure luxury and unforgettable moments.</p>
+            <div class="testimonial-author">
+              <div>
+                <div class="testimonial-name">The Chen Family</div>
+                <div class="testimonial-rating">★★★★★</div>
+              </div>
+            </div>
+          </div>
+          <div class="testimonial-card">
+            <img src="mo.jfif" alt="Michael T." class="testimonial-avatar">
+            <p class="testimonial-text">Corporate gala was spectacular. The BBQ stall was a massive hit with every guest!</p>
+            <div class="testimonial-author">
+              <div>
+                <div class="testimonial-name">Michael T.</div>
+                <div class="testimonial-rating">★★★★★</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery Section -->
+  <section id="gallery">
+    <div class="container">
+      <h2 class="section-title">Moments of <span class="gold-accent">Artistry</span></h2>
+      <div class="filter-buttons" id="galleryFilter">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="wedding">Weddings</button>
+        <button class="filter-btn" data-filter="corporate">Corporate</button>
+        <button class="filter-btn" data-filter="private">Private Events</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact">
+    <div class="container">
+      <h2 class="section-title">Let's <span class="gold-accent">Connect</span></h2>
+      <div class="contact-flex">
+        <form id="contactForm">
+          <div class="form-group"><label>Name</label><input placeholder="Your name"></div>
+          <div class="form-group"><label>Email</label><input type="email" placeholder="hello@crisp_fusion.com"></div>
+          <div class="form-group"><label>Message</label><textarea rows="4" placeholder="Tell us your vision..."></textarea></div>
+          <button type="submit" class="btn btn-primary">Send Message</button>
+        </form>
+        <div>
+          <p><i class="fas fa-phone-alt gold-accent"></i> 0302-1697840</p>
+          <p style="margin:1rem 0;"><i class="fas fa-envelope gold-accent"></i> @crisp_fusion.com</p>
+          <p><i class="fas fa-map-marker-alt gold-accent"></i> 450 Park Avenue, New York</p>
+          <!-- <div class="social-icons" style="margin:1.5rem 0;"><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-linkedin-in"></i></a><a href="#"><i class="fab fa-pinterest"></i></a></div> -->
+          <div class="map-preview">
+            <iframe src="https://maps.google.com/maps?q=32.06837,72.6853517&output=embed" allowfullscreen="" loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-container">
+    <div class="footer-brand">
+      <h3>crisp_fusion</h3>
+      <p>Creating elevated food experiences and unforgettable event moments with refined detail, premium service, and distinctive culinary design.</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-links-column">
+        <h4>Explore</h4>
+        <a href="#home">Home</a>
+        <a href="#menu">Menu</a>
+        <a href="#booking">Booking</a>
+        <a href="#gallery">Gallery</a>
+      </div>
+      <div class="footer-links-column">
+        <h4>Contact</h4>
+        <p>0302-1697840</p>
+        <p>@crisp_fusion.com</p>
+        <p>Sargodha</p>
+      </div>
+    </div>
+    <div>
+      <h4>Follow Us</h4>
+      <div class="footer-social">
+        <a href="https://www.instagram.com/crisp_fusion/"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.facebook.com/profile.php?id=61578349960648"><i class="fab fa-facebook-f"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 crisp_fusion The Art of Exceptional Events</div>
+</footer>
+
+<script>
+  window.addEventListener('load', () => { setTimeout(() => { const l = document.getElementById('loader'); l.style.opacity = '0'; setTimeout(() => l.style.display = 'none', 500); }, 300); });
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => { if (window.scrollY > 50) navbar.classList.add('scrolled'); else navbar.classList.remove('scrolled'); });
+  const sections = document.querySelectorAll('section');
+  const obs = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.1 });
+  sections.forEach(s => obs.observe(s));
+  
+  let statsAnimated = false;
+  const statsObserver = new IntersectionObserver((entries) => { if (entries[0].isIntersecting && !statsAnimated) { statsAnimated = true; animateStats(); } }, { threshold: 0.5 });
+  const statsSection = document.querySelector('.stats-row');
+  if (statsSection) statsObserver.observe(statsSection);
+  
+  function animateStats() {
+    const statElements = [{ id: 'stat-events', target: 200 }, { id: 'stat-clients', target: 50 }, { id: 'stat-cuisine', target: 15 }];
+    statElements.forEach(stat => {
+      const elem = document.getElementById(stat.id);
+      if (elem) {
+        let current = 0;
+        const increment = Math.ceil(stat.target / 30);
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= stat.target) { elem.textContent = stat.target + '+'; clearInterval(timer); }
+          else { elem.textContent = current; }
+        }, 50);
+      }
+    });
+  }
+
+  // Hero Slideshow
+  let slides = document.querySelectorAll('.hero-slide'), idx = 0;
+  setInterval(() => { slides[idx].classList.remove('active'); idx = (idx + 1) % slides.length; slides[idx].classList.add('active'); }, 4800);
+
+  // Menu Data
+  const menuDB = [{cat:"fastfood",name:"Truffle Burger",price:"$24",img:"burger.jfif"},{cat:"fastfood",name:"Gold Wings",price:"$28",img:"goldin wings.jfif"},{cat:"fastfood",name:"Crispy Chicken Wrap",price:"$18",img:"Hot Honey Buffalo Chicken Wraps_.jfif"},{cat:"fastfood",name:"Gourmet Hot Dog",price:"$16",img:"10 Delicious Hot Dog Sandwich Ideas You’ll Want to Make on Repeat.jfif"},{cat:"fastfood",name:"Premium Tacos",price:"$20",img:"download (3).jfif"},{cat:"fastfood",name:"Crispy Fries Deluxe",price:"$12",img:"Crispy Fries Deluxe.jfif"},{cat:"fastfood",name:"Cheese Quesadilla",price:"$19",img:"Cheese Quesadilla.jfif"},{cat:"fastfood",name:"Spicy Chicken Burger",price:"$22",img:"Spicy Chicken Burger.jfif"},{cat:"fastfood",name:"Golden Nuggets Box",price:"$15",img:"download (1).jfif"},{cat:"bbq",name:"Smoked Ribs",price:"$49",img:"bbq.jfif"},{cat:"bbq",name:"Lamb Chops",price:"$58",img:"grill.jfif"},{cat:"bbq",name:"Grilled Steak",price:"$65",img:"Steakr Grilling.jfif"},{cat:"bbq",name:"Chicken Tikka",price:"$42",img:"Chicken Tikka Kabab.jfif"},{cat:"bbq",name:"BBQ Salmon",price:"$55",img:"BBQ Grilled Salmon.jfif"},{cat:"bbq",name:"Beef Brisket",price:"$62",img:"beef stak.jfif"},{cat:"bbq",name:"Duck Breast",price:"$48",img:"Pork Tenderloin.jfif"},{cat:"bbq",name:"Grilled Prawns",price:"$52",img:"prons.jfif"},{cat:"bbq",name:"Pork Tenderloin",price:"$51",img:"Easy Smoked Brisket Flat.jfif"},{cat:"desserts",name:"Gold Leaf Cake",price:"$18",img:"golden cake.jfif"},{cat:"desserts",name:"Chocolate Sphere",price:"$15",img:"chochlayete.jfif"},{cat:"desserts",name:"Tiramisu Elegance",price:"$16",img:"Tiramisu Elegance.jfif"},{cat:"desserts",name:"Crème Brûlée",price:"$17",img:"Crème Brûlée.jfif"},{cat:"desserts",name:"Macarons Assorted",price:"$14",img:"Macarons Assorted.jfif"},{cat:"desserts",name:"Chocolate Lava Cake",price:"$19",img:"Chocolate Lava Cake.jfif"},{cat:"desserts",name:"Strawberry Cheesecake",price:"$16",img:"Strawberry Cheesecake.jfif"},{cat:"desserts",name:"Pistachio Mousse",price:"$15",img:"Pistachio Mousse.jfif"},{cat:"desserts",name:"Vanilla Panna Cotta",price:"$14",img:"Vanilla Panna Cotta.jfif"},{cat:"drinks",name:"Lemon juice",price:"$22",img:"Lemon juice.jfif"},{cat:"drinks",name:"juice",price:"$14",img:"juice.jfif"},{cat:"drinks",name:"Sparkling Citrus",price:"$26",img:"Sparkling Citrus.jfif"},{cat:"drinks",name:"Espresso Martini",price:"$18",img:"Espresso Martini.jfif"},{cat:"drinks",name:"Fresh Lemonade",price:"$9",img:"Fresh Lemonade.jfif"},{cat:"drinks",name:"coktail",price:"$12",img:"Cocktail.jfif"},{cat:"drinks",name:"Premium Tea",price:"$11",img:"tea.jfif"},{cat:"drinks",name:"Mojito Paradise",price:"$15",img:"download.jfif"},{cat:"drinks",name:"Iced Coffee Blend",price:"$10",img:"Caramel iced coffee.jfif"}];
+  const allMenuItems = [{cat:"fastfood",name:"Truffle Burger",price:"$24",img:"burger.jfif"},{cat:"fastfood",name:"Gold Wings",price:"$28",img:"goldin wings.jfif"},{cat:"bbq",name:"Smoked Ribs",price:"$49",img:"bbq.jfif"},{cat:"bbq",name:"Lamb Chops",price:"$58",img:"grill.jfif"},{cat:"desserts",name:"Gold Leaf Cake",price:"$18",img:"golden cake.jfif"},{cat:"desserts",name:"Chocolate Sphere",price:"$15",img:"chochlayete.jfif"},{cat:"drinks",name:"ice cream",price:"$22",img:"ice cream.jfif"},{cat:"drinks",name:"juice",price:"$14",img:"Juice.jfif"},{cat:"drinks",name:"Sparkling Citrus",price:"$26",img:"Lemon San Diego Cocktail Recipe, a 200 Cal Delight.jfif"}];
+  let order = [];
+  function formatPrice(value) { return `$${value.toFixed(2)}`; }
+  function renderMenu(cat) { let d = cat === 'all' ? allMenuItems : menuDB.filter(i => i.cat === cat); document.getElementById('menuGrid').innerHTML = d.map((i, index) => `<div class="menu-item"><img src="${i.img}" alt="${i.name}"><div class="menu-info"><h4>${i.name}</h4><div class="price">${i.price}</div><button class="btn btn-primary order-btn" data-index="${index}" data-cat="${cat}">Add to Order</button></div></div>`).join(''); }
+  function renderOrder() { const orderList = document.getElementById('orderList'); const orderTotal = document.getElementById('orderTotal'); if (!order.length) { orderList.innerHTML = '<div class="order-empty">Your order is empty. Add items to begin.</div>'; orderTotal.textContent = '$0'; return; } const summary = order.reduce((acc, item) => { const key = item.name; if (!acc[key]) acc[key] = { ...item, qty: 0 }; acc[key].qty += 1; return acc; }, {}); orderList.innerHTML = Object.values(summary).map(item => `<div class="order-item"><span>${item.name} × ${item.qty}</span><strong>${formatPrice(item.qty * parseFloat(item.price.replace('$', '')))}</strong><button data-name="${item.name}" class="remove-order">Remove</button></div>`).join(''); orderTotal.textContent = formatPrice(order.reduce((sum, item) => sum + parseFloat(item.price.replace('$', '')), 0)); }
+  function getMenuSource(cat) { return cat === 'all' ? allMenuItems : menuDB.filter(i => i.cat === cat); }
+  function addToOrder(index, cat) { const source = getMenuSource(cat); order.push(source[index]); renderOrder(); }
+  renderMenu('all');
+  renderOrder();
+  document.getElementById('menuGrid').addEventListener('click', (e) => { if (e.target.classList.contains('order-btn')) { const index = parseInt(e.target.dataset.index, 10); const itemCat = e.target.dataset.cat; addToOrder(index, itemCat); } });
+  document.getElementById('checkoutBtn').addEventListener('click', () => { if (!order.length) return alert('Your order is empty. Add something first.'); alert(`Order placed! Total: ${document.getElementById('orderTotal').textContent}`); order = []; renderOrder(); });
+  document.getElementById('orderList').addEventListener('click', (e) => { if (e.target.classList.contains('remove-order')) { const name = e.target.dataset.name; order = order.filter(item => item.name !== name); renderOrder(); } });
+  document.querySelectorAll('#filterMenu .filter-btn').forEach(btn => { btn.addEventListener('click', () => { document.querySelectorAll('#filterMenu .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderMenu(btn.dataset.cat); }); });
+
+  const galleryData = [{cat:"wedding",img:"Gold Wedding Gala.jfif",name:"Gold Wedding Gala"},{cat:"wedding",img:"Midnight Celebration.jfif",name:"Midnight Celebration"},{cat:"wedding",img:"Elegant Celebration.jfif",name:"Elegant Celebration"},{cat:"wedding",img:"Grand Reception.jfif",name:"Grand Reception"},{cat:"wedding",img:"Luxury Venue.jfif",name:"Luxury Venue"},{cat:"wedding",img:"Premium Setup.jfif",name:"Premium Setup"},{cat:"corporate",img:"Corporate Summit.jfif",name:"Corporate Summit"},{cat:"corporate",img:"Award Gala.jfif",name:"Award Gala"},{cat:"corporate",img:"Executive Dinner.jfif",name:"Executive Dinner"},{cat:"corporate",img:"Conference Event.jfif",name:"Conference Event"},{cat:"corporate",img:"Business Galas.jfif",name:"Business Galas"},{cat:"corporate",img:"Corporate Lunch.jfif",name:"Corporate Lunch"},{cat:"private",img:"Private Dinner.jfif",name:"Private Dinner"},{cat:"private",img:"Luxury Birthday.jfif",name:"Luxury Birthday"},{cat:"private",img:"Intimate Gathering.jfif",name:"Intimate Gathering"},{cat:"private",img:"Family Celebration.jfif",name:"Family Celebration"},{cat:"private",img:"Private Brunch.jfif",name:"Private Brunch"},{cat:"private",img:"Gourmet Experience.jfif",name:"Gourmet Experience"}];
+  const allGalleryItems = [{cat:"wedding",img:"Gold Wedding Gala.jfif",name:"Gold Wedding Gala"},{cat:"wedding",img:"Midnight Celebration.jfif",name:"Midnight Celebration"},{cat:"corporate",img:"Corporate Summit.jfif",name:"Corporate Summit"},{cat:"corporate",img:"Award Gala.jfif",name:"Award Gala"},{cat:"private",img:"Private Dinner.jfif",name:"Private Dinner"},{cat:"private",img:"Luxury Birthday.jfif",name:"Luxury Birthday"},{cat:"wedding",img:"Elegant Celebration.jfif",name:"Elegant Celebration"},{cat:"corporate",img:"Executive Dinner.jfif",name:"Executive Dinner"},{cat:"private",img:"Intimate Gathering.jfif",name:"Intimate Gathering"}];
+  function renderGallery(f) { let g = f === 'all' ? allGalleryItems : galleryData.filter(i => i.cat === f); document.getElementById('galleryGrid').innerHTML = g.map(i => `<div class="gallery-item"><img src="${i.img}" alt="${i.name}"><div class="gallery-overlay"><span>${i.name}</span></div></div>`).join(''); }
+  renderGallery('all');
+  document.querySelectorAll('#galleryFilter .filter-btn').forEach(btn => { btn.addEventListener('click', () => { document.querySelectorAll('#galleryFilter .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderGallery(btn.dataset.filter); }); });
+  document.getElementById('bookingForm').addEventListener('submit', (e) => { e.preventDefault(); alert('✨ Booking request received. Our luxury planner will contact you within 24 hours.'); });
+  document.getElementById('contactForm').addEventListener('submit', (e) => { e.preventDefault(); alert('Thank you for reaching out.crisp_fusion concierge will respond shortly.'); });
+  const mobileBtn = document.getElementById('mobileMenuBtn'), navLinks = document.getElementById('navLinks');
+  mobileBtn.addEventListener('click', () => { if (navLinks.style.display === 'flex') navLinks.style.display = 'none'; else { navLinks.style.display = 'flex'; navLinks.style.flexDirection = 'column'; navLinks.style.position = 'absolute'; navLinks.style.top = '75px'; navLinks.style.left = '0'; navLinks.style.width = '100%'; navLinks.style.background = '#070707'; navLinks.style.padding = '2rem'; navLinks.style.gap = '1.5rem'; } });
+  window.addEventListener('resize', () => { if (window.innerWidth > 950) navLinks.style.display = 'flex'; else if (window.innerWidth <= 950 && navLinks.style.display === 'flex') navLinks.style.display = 'flex'; else navLinks.style.display = 'none'; });
+</script>
+</body>
+</html>
